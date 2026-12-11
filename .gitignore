@@ -64,7 +64,9 @@ temp/
 
 # Downloaded website archives
 *.zip
+extractions/
+.pytest_cache/
 
 # Local environment variables
 .env
-.env.local 
+.env.local

@@ -1,805 +1,666 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Website Extractor - Pixel Perfect Clone</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-    <style>
-        .loading {
-            display: none;
-        }
-        .loading.active {
-            display: block;
-        }
-        .progress-bar {
-            transition: width 0.3s ease-in-out;
-        }
-        .feature-badge {
-            background-color: #ebf8ff;
-            color: #3182ce;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            margin-left: 6px;
-            vertical-align: middle;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebTwin v2 — Website Archiver &amp; Design System Extractor</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131823;
+      --panel-2: #1a2130;
+      --border: #263044;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(19, 24, 35, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 16px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .badge {
+      font-size: 12px; padding: 3px 9px; border-radius: 999px;
+      background: rgba(99, 102, 241, 0.16); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+    .status-pill {
+      font-size: 12px; padding: 5px 12px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .status-pill.warn { background: rgba(245, 158, 11, 0.14); color: #fcd34d; border-color: rgba(245, 158, 11, 0.3); }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card h2 { font-size: 15px; font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+
+    .url-row { display: flex; gap: 10px; margin-bottom: 16px; }
+    input[type="text"], input[type="url"], input[type="number"], select, textarea {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #232c40; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .checks-row { display: flex; flex-wrap: wrap; gap: 18px; margin-bottom: 12px; }
+    .check-label { display: flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer; }
+    .check-label input { width: auto; accent-color: var(--accent); }
+
+    details.advanced {
+      margin-top: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    details.advanced summary {
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--muted);
+      user-select: none;
+    }
+    .advanced-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+    @media (max-width: 680px) { .advanced-grid { grid-template-columns: 1fr; } }
+
+    .progress-wrap { display: none; }
+    .progress-wrap.active { display: block; }
+    .progress-bar-bg {
+      height: 8px; background: var(--panel-2); border-radius: 999px; overflow: hidden; margin: 10px 0 12px;
+    }
+    .progress-bar-fill {
+      height: 100%; width: 0%; background: linear-gradient(90deg, #6366f1, #06b6d4);
+      transition: width 0.25s ease;
+    }
+    .log-box {
+      background: #090c12;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #a7b6cc;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+    .log-box div { margin-bottom: 3px; }
+
+    .inspector { display: none; }
+    .inspector.active { display: block; }
+    .inspector-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px;
+    }
+    .stats-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .stat-chip {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 12px; font-size: 12px; color: var(--muted);
+    }
+    .stat-chip strong { color: var(--text); margin-right: 4px; }
+
+    .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn {
+      background: none; border: none; color: var(--muted); padding: 9px 14px;
+      font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active { color: #fff; border-bottom-color: var(--accent); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .preview-toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .preview-frame {
+      width: 100%; height: 560px; border: 1px solid var(--border); border-radius: 8px; background: #fff;
+    }
+    .screenshots-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+    @media (max-width: 720px) { .screenshots-grid { grid-template-columns: 1fr; } }
+    .shot-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+    .shot-box img { width: 100%; border-radius: 6px; border: 1px solid var(--border); max-height: 520px; object-fit: cover; object-position: top; }
+    .shot-box h4 { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+
+    .swatches { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .swatch {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px; width: 96px; cursor: pointer; transition: transform 0.12s;
+    }
+    .swatch:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .swatch-color { height: 38px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.12); margin-bottom: 5px; }
+    .swatch-label { font-family: monospace; font-size: 11px; text-align: center; }
+
+    pre.code-block {
+      background: #090c12; border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px; font-size: 12px; overflow-x: auto; max-height: 400px; color: #c7d2fe;
+      white-space: pre-wrap; word-break: break-word;
+    }
+
+    .history-list { display: flex; flex-direction: column; gap: 10px; max-height: 75vh; overflow-y: auto; }
+    .history-item {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px;
+      padding: 12px; transition: border-color 0.15s;
+    }
+    .history-item:hover { border-color: var(--accent); }
+    .history-title { font-size: 13px; font-weight: 600; margin-bottom: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .history-url { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 8px; }
+    .history-meta { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .history-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .empty-state { font-size: 13px; color: var(--muted); text-align: center; padding: 20px 8px; }
+  </style>
 </head>
-<body class="bg-gray-100 min-h-screen">
-    <div class="container mx-auto px-4 py-8">
-        <div class="max-w-2xl mx-auto">
-            <div class="flex items-center justify-between mb-6">
-                <h1 class="text-4xl font-bold text-gray-800">Website Extractor</h1>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">W</div>
+        <h1>WebTwin</h1>
+        <span class="badge">v2.0</span>
+      </div>
+      <div id="engineStatus" class="status-pill">Checking engine...</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div>
+      <!-- Extraction Form -->
+      <section class="card">
+        <h2>Extract &amp; Archive Website</h2>
+        <form id="extractForm">
+          <div class="url-row">
+            <input id="urlInput" type="text" placeholder="https://example.com" required />
+            <button id="extractBtn" type="submit" class="btn">Extract Site</button>
+          </div>
+
+          <div class="options-grid">
+            <div class="field">
+              <label for="crawlMode">Crawl Mode</label>
+              <select id="crawlMode">
+                <option value="single">Single Page</option>
+                <option value="crawl">Multi-Page Crawl (Same Origin)</option>
+                <option value="sitemap">Sitemap Mode (/sitemap.xml)</option>
+              </select>
             </div>
-            <p class="text-center text-gray-600 mb-8">Create pixel-perfect clones of any website</p>
-            
-            <div class="bg-white rounded-lg shadow-lg p-6">
-                <form id="extractForm" class="space-y-4">
-                    <div>
-                        <label for="url" class="block text-sm font-medium text-gray-700">Website URL</label>
-                        <input type="url" id="url" name="url" required
-                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                               placeholder="https://example.com">
-                        <p class="mt-1 text-sm text-gray-500">Enter the complete URL of the website you want to clone</p>
-                    </div>
-                    
-                    <div class="flex items-center">
-                        <input type="checkbox" id="use_selenium" name="use_selenium" value="true" 
-                               class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
-                        <label for="use_selenium" class="ml-2 block text-sm text-gray-900">
-                            Use advanced rendering (Selenium)
-                            <span class="feature-badge">RECOMMENDED</span>
-                        </label>
-                    </div>
-                    <p class="text-xs text-gray-500 -mt-2 ml-6">Renders JavaScript and scrolls through the page to capture all content. Recommended for modern websites with dynamic content.</p>
-                    
-                    <button type="submit"
-                            class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
-                        Extract Website
-                    </button>
-                </form>
-                
-                <div id="loading" class="loading mt-6">
-                    <div class="space-y-4">
-                        <div class="flex items-center justify-center">
-                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-                        </div>
-                        <div class="text-center">
-                            <p class="text-gray-600 mb-2">Extracting website assets...</p>
-                            <div class="w-full bg-gray-200 rounded-full h-2.5">
-                                <div id="progressBar" class="progress-bar bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
-                            </div>
-                            <p id="progressText" class="text-sm text-gray-500 mt-2">Initializing...</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div id="error" class="hidden mt-4 p-4 bg-red-100 text-red-700 rounded-md"></div>
-                
-                <div id="success" class="hidden">
-                    <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-4 rounded">
-                        <div class="flex items-center">
-                            <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            <p class="font-bold text-lg">Website extracted successfully!</p>
-                        </div>
-                        <div class="success-message mt-2">
-                            <p>Your download should start automatically. If not, click the button below:</p>
-                            <div class="mt-3 flex justify-center">
-                                <button id="direct-download" class="bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-md font-bold flex items-center text-lg">
-                                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                                    </svg>
-                                    Click here to download
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="field">
+              <label for="maxPages">Max Pages (1–200)</label>
+              <input id="maxPages" type="number" min="1" max="200" value="1" />
             </div>
-            
-            <div class="mt-8 bg-white rounded-lg shadow-lg p-6">
-                <h2 class="text-xl font-semibold mb-4">Enhanced Extraction Features</h2>
-                <ul class="space-y-2 text-gray-600">
-                    <li class="flex items-center">
-                        <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                        </svg>
-                        Complete HTML DOM structure
-                    </li>
-                    <li class="flex items-center">
-                        <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                        </svg>
-                        All CSS stylesheets (external and inline)
-                    </li>
-                    <li class="flex items-center">
-                        <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                        </svg>
-                        globals.css and styling files
-                        <span class="feature-badge">NEW</span>
-                    </li>
-                    <li class="flex items-center">
-                        <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                        </svg>
-                        JavaScript files and functionality
-                    </li>
-                    <li class="flex items-center">
-                        <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                        </svg>
-                        Next.js configuration and files
-                        <span class="feature-badge">NEW</span>
-                    </li>
-                    <li class="flex items-center">
-                        <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                        </svg>
-                        Image configurations and assets
-                        <span class="feature-badge">NEW</span>
-                    </li>
-                    <li class="flex items-center">
-                        <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                        </svg>
-                        Metadata extraction
-                        <span class="feature-badge">NEW</span>
-                    </li>
-                    <li class="flex items-center">
-                        <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                        </svg>
-                        Mobile-specific components
-                        <span class="feature-badge">NEW</span>
-                    </li>
-                    <li class="flex items-center">
-                        <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                        </svg>
-                        SVG graphics (both linked and inline)
-                        <span class="feature-badge">NEW</span>
-                    </li>
-                    <li class="flex items-center">
-                        <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                        </svg>
-                        Video files and player components
-                        <span class="feature-badge">NEW</span>
-                    </li>
-                    <li class="flex items-center">
-                        <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                        </svg>
-                        Audio files and player components
-                        <span class="feature-badge">NEW</span>
-                    </li>
-                    <li class="flex items-center">
-                        <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                        </svg>
-                        Font files and font family detection
-                        <span class="feature-badge">NEW</span>
-                    </li>
-                    <li class="flex items-center">
-                        <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                        </svg>
-                        GIF animations and dynamic content
-                        <span class="feature-badge">NEW</span>
-                    </li>
-                    <li class="flex items-center">
-                        <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                        </svg>
-                        Screenshots of website and components 
-                        <span class="feature-badge bg-indigo-100 text-indigo-700">PREMIUM</span>
-                    </li>
-                    <li class="flex items-center">
-                        <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                        </svg>
-                        JavaScript-rendered content capture
-                        <span class="feature-badge bg-indigo-100 text-indigo-700">PREMIUM</span>
-                    </li>
-                </ul>
+            <div class="field">
+              <label for="maxDepth">Crawl Depth (1–5)</label>
+              <input id="maxDepth" type="number" min="1" max="5" value="1" />
             </div>
-            
-            <div class="mt-8 bg-white rounded-lg shadow-lg p-6">
-                <h2 class="text-xl font-semibold mb-4">Extracted UI Components</h2>
-                <p class="text-gray-600 mb-4">The tool automatically identifies and extracts key UI components for easy reuse:</p>
-                
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                        <div class="flex items-center mb-2">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                            </svg>
-                            <h3 class="font-medium">Navigation</h3>
-                        </div>
-                        <p class="text-sm text-gray-600">Headers, menus, and navigation bars with responsive design</p>
-                    </div>
-                    
-                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                        <div class="flex items-center mb-2">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                            </svg>
-                            <h3 class="font-medium">Hero Sections</h3>
-                        </div>
-                        <p class="text-sm text-gray-600">Eye-catching hero banners with images, text overlays, and call-to-action buttons</p>
-                    </div>
-                    
-                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                        <div class="flex items-center mb-2">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                            </svg>
-                            <h3 class="font-medium">Store Pages</h3>
-                            <span class="feature-badge">NEW</span>
-                        </div>
-                        <p class="text-sm text-gray-600">Complete store layouts with product listings, filters, and shopping functionality</p>
-                    </div>
-                    
-                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                        <div class="flex items-center mb-2">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                            </svg>
-                            <h3 class="font-medium">Mobile Menus</h3>
-                            <span class="feature-badge">NEW</span>
-                        </div>
-                        <p class="text-sm text-gray-600">Mobile-specific navigation components and responsive design elements</p>
-                    </div>
-                    
-                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                        <div class="flex items-center mb-2">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                            </svg>
-                            <h3 class="font-medium">Product Grids</h3>
-                        </div>
-                        <p class="text-sm text-gray-600">Product listings and card grids with images, pricing, and descriptions</p>
-                    </div>
-                    
-                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                        <div class="flex items-center mb-2">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                            </svg>
-                            <h3 class="font-medium">Shopping Cart</h3>
-                            <span class="feature-badge">NEW</span>
-                        </div>
-                        <p class="text-sm text-gray-600">Cart components with item listings, quantity controls, and checkout buttons</p>
-                    </div>
-                    
-                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                        <div class="flex items-center mb-2">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                            </svg>
-                            <h3 class="font-medium">Carousels & Sliders</h3>
-                            <span class="feature-badge">NEW</span>
-                        </div>
-                        <p class="text-sm text-gray-600">Image sliders, product carousels, and testimonial rotators with controls</p>
-                    </div>
-                    
-                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                        <div class="flex items-center mb-2">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                            </svg>
-                            <h3 class="font-medium">Video Players</h3>
-                            <span class="feature-badge">NEW</span>
-                        </div>
-                        <p class="text-sm text-gray-600">Custom video player components with controls and responsive design</p>
-                    </div>
-                    
-                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                        <div class="flex items-center mb-2">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                            </svg>
-                            <h3 class="font-medium">Audio Players</h3>
-                            <span class="feature-badge">NEW</span>
-                        </div>
-                        <p class="text-sm text-gray-600">Audio playback components with controls and playlist functionality</p>
-                    </div>
-                    
-                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                        <div class="flex items-center mb-2">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                            </svg>
-                            <h3 class="font-medium">Tab Components</h3>
-                            <span class="feature-badge">NEW</span>
-                        </div>
-                        <p class="text-sm text-gray-600">Tabbed interfaces with content panels and interactive navigation</p>
-                    </div>
-                    
-                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                        <div class="flex items-center mb-2">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                            </svg>
-                            <h3 class="font-medium">Social Media</h3>
-                            <span class="feature-badge">NEW</span>
-                        </div>
-                        <p class="text-sm text-gray-600">Social media links, sharing buttons, and embedded social feeds</p>
-                    </div>
-                    
-                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                        <div class="flex items-center mb-2">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                            </svg>
-                            <h3 class="font-medium">Modals & Popups</h3>
-                            <span class="feature-badge">NEW</span>
-                        </div>
-                        <p class="text-sm text-gray-600">Modals, popup dialogs, and overlay components with animations</p>
-                    </div>
-                </div>
-                
-                <div class="mt-4 p-4 bg-blue-50 text-blue-700 rounded-md">
-                    <p class="font-medium">Components Included in ZIP File</p>
-                    <p class="text-sm mt-1">All extracted UI components are included in the downloaded ZIP file for easy access and reuse.</p>
-                </div>
+          </div>
+
+          <div class="checks-row">
+            <label class="check-label">
+              <input id="usePlaywright" type="checkbox" checked />
+              Playwright Chromium + Network Interception
+            </label>
+            <label class="check-label">
+              <input id="captureScreenshots" type="checkbox" checked />
+              Desktop &amp; Mobile Screenshots
+            </label>
+            <label class="check-label">
+              <input id="extractTokens" type="checkbox" checked />
+              Design Tokens &amp; AI Bundle
+            </label>
+          </div>
+
+          <details class="advanced">
+            <summary>Advanced Auth (Custom Headers &amp; Cookies)</summary>
+            <div class="advanced-grid">
+              <div class="field">
+                <label for="customHeaders">Headers (JSON or Key: Value)</label>
+                <textarea id="customHeaders" rows="3" placeholder='{"Authorization": "Bearer ..."}'></textarea>
+              </div>
+              <div class="field">
+                <label for="customCookies">Cookies (name=value; name2=value2)</label>
+                <textarea id="customCookies" rows="3" placeholder="session_id=abc123; theme=dark"></textarea>
+              </div>
             </div>
-            
-            <div class="mt-8 bg-white rounded-lg shadow-lg p-6">
-                <h2 class="text-xl font-semibold mb-4">Framework Support</h2>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                        <div class="flex items-center mb-2">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            <h3 class="font-medium">Next.js</h3>
-                            <span class="feature-badge">NEW</span>
-                        </div>
-                        <ul class="text-sm text-gray-600 list-disc pl-5 mt-2 space-y-1">
-                            <li>next.config.js extraction</li>
-                            <li>_app.js and _document.js</li>
-                            <li>Static and dynamic routes</li>
-                        </ul>
-                    </div>
-                    
-                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                        <div class="flex items-center mb-2">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            <h3 class="font-medium">Tailwind CSS</h3>
-                            <span class="feature-badge">NEW</span>
-                        </div>
-                        <ul class="text-sm text-gray-600 list-disc pl-5 mt-2 space-y-1">
-                            <li>tailwind.config.js extraction</li>
-                            <li>Custom theme settings</li>
-                            <li>Plugin configurations</li>
-                        </ul>
-                    </div>
-                    
-                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                        <div class="flex items-center mb-2">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            <h3 class="font-medium">React</h3>
-                            <span class="feature-badge">NEW</span>
-                        </div>
-                        <ul class="text-sm text-gray-600 list-disc pl-5 mt-2 space-y-1">
-                            <li>Component structure detection</li>
-                            <li>React-specific attributes</li>
-                            <li>State management patterns</li>
-                        </ul>
-                    </div>
-                    
-                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                        <div class="flex items-center mb-2">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            <h3 class="font-medium">Vue.js</h3>
-                            <span class="feature-badge">NEW</span>
-                        </div>
-                        <ul class="text-sm text-gray-600 list-disc pl-5 mt-2 space-y-1">
-                            <li>Vue component detection</li>
-                            <li>vue.config.js extraction</li>
-                            <li>Vue directives parsing</li>
-                        </ul>
-                    </div>
-                    
-                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                        <div class="flex items-center mb-2">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            <h3 class="font-medium">Angular</h3>
-                            <span class="feature-badge">NEW</span>
-                        </div>
-                        <ul class="text-sm text-gray-600 list-disc pl-5 mt-2 space-y-1">
-                            <li>Angular component structure</li>
-                            <li>angular.json configuration</li>
-                            <li>Module detection</li>
-                        </ul>
-                    </div>
-                    
-                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                        <div class="flex items-center mb-2">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            <h3 class="font-medium">Bootstrap</h3>
-                            <span class="feature-badge">NEW</span>
-                        </div>
-                        <ul class="text-sm text-gray-600 list-disc pl-5 mt-2 space-y-1">
-                            <li>Bootstrap component classes</li>
-                            <li>Grid system extraction</li>
-                            <li>Custom Bootstrap themes</li>
-                        </ul>
-                    </div>
-                    
-                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                        <div class="flex items-center mb-2">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            <h3 class="font-medium">SCSS/SASS</h3>
-                            <span class="feature-badge">NEW</span>
-                        </div>
-                        <ul class="text-sm text-gray-600 list-disc pl-5 mt-2 space-y-1">
-                            <li>Variable definitions</li>
-                            <li>Mixin extraction</li>
-                            <li>Nested styles</li>
-                        </ul>
-                    </div>
-                    
-                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                        <div class="flex items-center mb-2">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            <h3 class="font-medium">Svelte</h3>
-                            <span class="feature-badge">NEW</span>
-                        </div>
-                        <ul class="text-sm text-gray-600 list-disc pl-5 mt-2 space-y-1">
-                            <li>Svelte component format</li>
-                            <li>Reactive declarations</li>
-                            <li>Template structure</li>
-                        </ul>
-                    </div>
-                    
-                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                        <div class="flex items-center mb-2">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            <h3 class="font-medium">Material UI</h3>
-                            <span class="feature-badge">NEW</span>
-                        </div>
-                        <ul class="text-sm text-gray-600 list-disc pl-5 mt-2 space-y-1">
-                            <li>Material component classes</li>
-                            <li>Theme configuration</li>
-                            <li>Material icons</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="mt-8 bg-white rounded-lg shadow-lg p-6">
-                <h2 class="text-xl font-semibold mb-4">How to Use the Clone</h2>
-                <ol class="list-decimal pl-5 space-y-2 text-gray-600">
-                    <li>Extract the downloaded ZIP file</li>
-                    <li>Open the <code class="bg-gray-100 px-1 py-0.5 rounded">index.html</code> file in your browser to view the static clone</li>
-                    <li>Find extracted components in the <code class="bg-gray-100 px-1 py-0.5 rounded">components</code> folder</li>
-                    <li>Review metadata in <code class="bg-gray-100 px-1 py-0.5 rounded">metadata.json</code></li>
-                    <li>Check <code class="bg-gray-100 px-1 py-0.5 rounded">css/globals.css</code> for global styling</li>
-                    <li>Edit the HTML, CSS, and JavaScript files in Cursor to customize the design</li>
-                    <li>Use the included <code class="bg-gray-100 px-1 py-0.5 rounded">manifest.json</code> file to locate specific assets</li>
-                </ol>
-                <div class="mt-4 p-4 bg-blue-50 text-blue-700 rounded-md">
-                    <p class="font-medium">Pro Tip:</p>
-                    <p class="text-sm mt-1">For the most accurate results, try cloning the desktop version of websites. Some sites may have anti-scraping measures that could affect the results.</p>
-                </div>
-            </div>
+          </details>
+        </form>
+      </section>
+
+      <!-- Live Progress -->
+      <section id="progressCard" class="card progress-wrap">
+        <h2>
+          <span id="progressTitle">Extracting...</span>
+          <span id="progressPct" class="badge">0%</span>
+        </h2>
+        <div class="progress-bar-bg">
+          <div id="progressFill" class="progress-bar-fill"></div>
         </div>
+        <div id="logBox" class="log-box"></div>
+      </section>
+
+      <!-- Result Inspector -->
+      <section id="inspectorCard" class="card inspector">
+        <div class="inspector-header">
+          <div>
+            <h2 id="inspTitle" style="margin-bottom:2px;">Extraction Result</h2>
+            <div id="inspUrl" style="font-size:12px;color:var(--muted);"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a id="inspPreviewLink" href="#" target="_blank" class="btn btn-secondary btn-sm">Open Preview</a>
+            <a id="inspDownloadLink" href="#" class="btn btn-sm">Download ZIP</a>
+          </div>
+        </div>
+
+        <div id="inspStats" class="stats-row"></div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="preview">Live Preview</button>
+          <button class="tab-btn" data-tab="screenshots">Screenshots</button>
+          <button class="tab-btn" data-tab="tokens">Design Tokens</button>
+          <button class="tab-btn" data-tab="tailwind">Tailwind Config</button>
+          <button class="tab-btn" data-tab="ai">AI Summary</button>
+        </div>
+
+        <div id="tab-preview" class="tab-pane active">
+          <div class="preview-toolbar">
+            <label style="font-size:12px;color:var(--muted);">Page:</label>
+            <select id="pageSelector" style="width:auto;min-width:240px;"></select>
+          </div>
+          <iframe id="previewFrame" class="preview-frame" sandbox="allow-same-origin allow-scripts"></iframe>
+        </div>
+
+        <div id="tab-screenshots" class="tab-pane">
+          <div id="screenshotsGrid" class="screenshots-grid"></div>
+        </div>
+
+        <div id="tab-tokens" class="tab-pane">
+          <h3 style="font-size:13px;color:var(--muted);margin-bottom:8px;">Extracted Color Palette (click to copy)</h3>
+          <div id="colorSwatches" class="swatches"></div>
+          <h3 style="font-size:13px;color:var(--muted);margin-bottom:8px;">Full Design Tokens JSON</h3>
+          <pre id="tokensJson" class="code-block"></pre>
+        </div>
+
+        <div id="tab-tailwind" class="tab-pane">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+            <button id="copyTailwindBtn" class="btn btn-secondary btn-sm">Copy tailwind.config.js</button>
+          </div>
+          <pre id="tailwindCode" class="code-block"></pre>
+        </div>
+
+        <div id="tab-ai" class="tab-pane">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+            <button id="copyAiBtn" class="btn btn-secondary btn-sm">Copy site-summary.md</button>
+          </div>
+          <pre id="aiSummaryCode" class="code-block"></pre>
+        </div>
+      </section>
     </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const form = document.getElementById('extractForm');
-            const loading = document.getElementById('loading');
-            const error = document.getElementById('error');
-            const success = document.getElementById('success');
-            const progressBar = document.getElementById('progressBar');
-            const progressText = document.getElementById('progressText');
-            
-            // Progress simulation values
-            let progressInterval;
-            let currentProgress = 0;
-            
-            form.addEventListener('submit', function(e) {
-                e.preventDefault();
-                
-                // Get form data
-                const url = document.getElementById('url').value.trim();
-                const useSelenium = document.getElementById('use_selenium').checked;
-                
-                if (!url) {
-                    showError('Please enter a valid URL');
-                    return;
-                }
-                
-                // Reset UI state
-                resetState();
-                
-                // Show loading indicator
-                loading.classList.add('active');
-                
-                // Start progress simulation
-                startProgressSimulation();
-                
-                // Create form data
-                const formData = new FormData();
-                formData.append('url', url);
-                formData.append('use_selenium', useSelenium ? 'true' : 'false');
-                
-                // If using Selenium, show info that it might take longer
-                if (useSelenium) {
-                    progressText.textContent = "Initializing browser for advanced rendering (this may take a minute)...";
-                }
-                
-                // Send extraction request
-                fetch('/extract', {
-                    method: 'POST',
-                    body: formData
-                })
-                .then(response => {
-                    // Clear progress simulation
-                    clearInterval(progressInterval);
-                    
-                    if (response.ok) {
-                        // Set progress to 100%
-                        updateProgress(100, 'Download starting...');
-                        
-                        // Show success message after a short delay
-                        setTimeout(() => {
-                            loading.classList.remove('active');
-                            success.classList.remove('hidden');
-                        }, 1000);
-                        
-                        // Try to get the filename from the Content-Disposition header
-                        const contentDisposition = response.headers.get('Content-Disposition');
-                        let filename = 'website_clone.zip';
-                        
-                        if (contentDisposition) {
-                            const filenameMatch = contentDisposition.match(/filename="?([^"]+)"?/);
-                            if (filenameMatch && filenameMatch[1]) {
-                                filename = filenameMatch[1];
-                            }
-                        }
-                        
-                        // Trigger download
-                        return response.blob()
-                            .then(blob => {
-                                if (blob.size < 1000) {
-                                    // If the blob is too small, it might be an error response disguised as a 200
-                                    console.error("Downloaded blob is too small, likely an error response");
-                                    throw new Error("The server returned an empty or invalid file. Please try again.");
-                                }
-                                
-                                // Create a download link
-                                const url = window.URL.createObjectURL(blob);
-                                const a = document.createElement('a');
-                                a.style.display = 'none';
-                                a.href = url;
-                                a.download = filename;
-                                document.body.appendChild(a);
-                                
-                                // Show success message immediately with link
-                                loading.classList.remove('active');
-                                success.classList.remove('hidden');
-                                
-                                // Add event listener to the direct download button
-                                const directDownloadBtn = document.getElementById('direct-download');
-                                if (directDownloadBtn) {
-                                    directDownloadBtn.onclick = function() {
-                                        // Create a new anchor element for this click to ensure it works every time
-                                        const downloadLink = document.createElement('a');
-                                        downloadLink.href = url;
-                                        downloadLink.download = filename;
-                                        document.body.appendChild(downloadLink);
-                                        downloadLink.click();
-                                        document.body.removeChild(downloadLink);
-                                        console.log("Manual download initiated via direct download button");
-                                    };
-                                }
-                                
-                                // Display helpful message with alternate download link as a fallback
-                                const successMessage = document.querySelector('.success-message');
-                                if (successMessage) {
-                                    // Add the fallback instructions after the main button
-                                    const fallbackDiv = document.createElement('div');
-                                    fallbackDiv.className = 'mt-4 p-3 bg-blue-50 rounded-md border border-blue-200 text-sm';
-                                    fallbackDiv.innerHTML = `
-                                        <p class="font-medium text-blue-800">If the button doesn't work:</p>
-                                        <a href="${url}" download="${filename}" class="inline-block mt-2 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-md flex items-center text-sm">
-                                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                                            </svg>
-                                            Alternative download link
-                                        </a>
-                                        <p class="mt-2 text-xs text-blue-600">This link will remain available for 30 minutes.</p>
-                                    `;
-                                    // Append after the main button's parent div
-                                    const mainButtonParent = document.querySelector('.success-message .mt-3');
-                                    if (mainButtonParent && mainButtonParent.nextSibling) {
-                                        mainButtonParent.parentNode.insertBefore(fallbackDiv, mainButtonParent.nextSibling);
-                                    } else if (mainButtonParent) {
-                                        mainButtonParent.parentNode.appendChild(fallbackDiv);
-                                    }
-                                }
-                                
-                                // Try to download using the anchor click method
-                                try {
-                                    setTimeout(() => {
-                                        a.click();
-                                        console.log("Download initiated via click() after showing UI");
-                                    }, 500); // Slight delay to ensure UI is updated first
-                                    
-                                    // Clean up the hidden anchor but keep the blob URL valid for manual download
-                                    setTimeout(() => {
-                                        document.body.removeChild(a);
-                                        // Keep the URL valid for 30 minutes before releasing
-                                        setTimeout(() => {
-                                            window.URL.revokeObjectURL(url);
-                                            console.log("Blob URL revoked after timeout");
-                                            // Update the success message to indicate the link is no longer available
-                                            if (successMessage) {
-                                                const downloadLinks = successMessage.querySelectorAll('a');
-                                                downloadLinks.forEach(link => {
-                                                    link.classList.add('opacity-50', 'cursor-not-allowed');
-                                                    link.classList.remove('hover:bg-blue-700');
-                                                    link.onclick = (e) => { 
-                                                        e.preventDefault();
-                                                        alert('The download link has expired. Please try extracting the website again.');
-                                                    };
-                                                });
-                                                
-                                                // Disable the direct download button as well
-                                                if (directDownloadBtn) {
-                                                    directDownloadBtn.classList.add('opacity-50', 'cursor-not-allowed', 'bg-gray-500');
-                                                    directDownloadBtn.classList.remove('hover:bg-blue-700', 'bg-blue-600');
-                                                    directDownloadBtn.onclick = (e) => {
-                                                        e.preventDefault();
-                                                        alert('The download link has expired. Please try extracting the website again.');
-                                                    };
-                                                }
-                                                
-                                                const expireMessages = successMessage.querySelectorAll('p.text-xs, p.text-sm');
-                                                expireMessages.forEach(message => {
-                                                    if (message.textContent.includes('available for 30 minutes')) {
-                                                        message.textContent = 'The download link has expired. Please try extracting the website again.';
-                                                        message.classList.remove('text-blue-600');
-                                                        message.classList.add('text-red-600');
-                                                    }
-                                                });
-                                            }
-                                        }, 1800000); // 30 minutes (matching the server-side cleanup)
-                                    }, 1000);
-                                } catch (e) {
-                                    console.error("Error with click method:", e);
-                                    
-                                    // Show user-friendly error and make manual download link more prominent
-                                    if (successMessage) {
-                                        const downloadInfo = successMessage.querySelector('.p-3');
-                                        if (downloadInfo) {
-                                            downloadInfo.classList.remove('bg-blue-50', 'border-blue-200');
-                                            downloadInfo.classList.add('bg-red-50', 'border-red-200');
-                                            
-                                            const titleElement = downloadInfo.querySelector('p.font-medium');
-                                            if (titleElement) {
-                                                titleElement.textContent = 'Automatic download failed:';
-                                                titleElement.classList.remove('text-blue-800');
-                                                titleElement.classList.add('text-red-800');
-                                            }
-                                        }
-                                    }
-                                    
-                                    // Fallback: Open in new tab/window if browser supports it
-                                    try {
-                                        window.open(url, '_blank');
-                                    } catch (tabError) {
-                                        console.error("Error opening in new tab:", tabError);
-                                        // Last resort: Alert the user
-                                        alert("Download couldn't start automatically. Please use the download button on the page");
-                                    }
-                                }
-                            })
-                            .catch(blobError => {
-                                console.error("Error processing blob:", blobError);
-                                loading.classList.remove('active');
-                                showError("Error preparing download: " + blobError.message);
-                            });
-                    } else {
-                        // Show error for non-200 responses
-                        return response.text().then(text => {
-                            console.error("Server response error:", text);
-                            try {
-                                // Try to parse as JSON first
-                                const data = JSON.parse(text);
-                                throw new Error(data.error || 'Failed to extract website');
-                            } catch (jsonError) {
-                                // If not JSON, return the raw text or a generic error
-                                throw new Error(text || 'Failed to extract website');
-                            }
-                        });
-                    }
-                })
-                .catch(err => {
-                    clearInterval(progressInterval);
-                    loading.classList.remove('active');
-                    console.error("Fetch error:", err);
-                    showError(err.message || 'An error occurred while extracting the website');
-                });
-            });
-            
-            function resetState() {
-                loading.classList.remove('active');
-                error.classList.add('hidden');
-                success.classList.add('hidden');
-                error.textContent = '';
-                currentProgress = 0;
-                updateProgress(0, 'Initializing...');
-            }
-            
-            function showError(message) {
-                error.textContent = message;
-                error.classList.remove('hidden');
-            }
-            
-            function startProgressSimulation() {
-                // Clear any existing interval
-                if (progressInterval) {
-                    clearInterval(progressInterval);
-                }
-                
-                const useSelenium = document.getElementById('use_selenium').checked;
-                const maxProgress = useSelenium ? 90 : 95; // Leave room for completion
-                
-                progressInterval = setInterval(() => {
-                    if (currentProgress < maxProgress) {
-                        // Slower progress at the beginning
-                        if (currentProgress < 30) {
-                            currentProgress += 0.5;
-                            updateProgress(currentProgress, 'Fetching website content...');
-                        } 
-                        // Increase speed a bit
-                        else if (currentProgress < 60) {
-                            currentProgress += 0.3;
-                            updateProgress(currentProgress, 'Extracting CSS and JavaScript...');
-                        }
-                        // Slower again approaching the end
-                        else if (currentProgress < maxProgress) {
-                            currentProgress += 0.1;
-                            if (useSelenium) {
-                                updateProgress(currentProgress, 'Rendering JavaScript and capturing dynamic content...');
-                            } else {
-                                updateProgress(currentProgress, 'Downloading assets and creating ZIP file...');
-                            }
-                        }
-                    }
-                }, 100);
-            }
-            
-            function updateProgress(value, text) {
-                progressBar.style.width = `${value}%`;
-                progressText.textContent = text;
-            }
+    <!-- History Sidebar -->
+    <aside class="card">
+      <h2>
+        <span>History</span>
+        <button id="refreshHistoryBtn" class="btn btn-secondary btn-sm">Refresh</button>
+      </h2>
+      <div id="historyList" class="history-list">
+        <div class="empty-state">No extractions yet.</div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    let activeJobId = null;
+    let activeSource = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function formatBytes(bytes) {
+      if (!bytes) return "0 B";
+      const units = ["B", "KB", "MB", "GB"];
+      let i = 0, n = bytes;
+      while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+      return `${n.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+    }
+
+    function addLog(msg) {
+      const box = $("logBox");
+      const line = document.createElement("div");
+      line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // Sync crawl mode with maxPages default
+    $("crawlMode").addEventListener("change", () => {
+      const mode = $("crawlMode").value;
+      if (mode === "single") {
+        $("maxPages").value = 1;
+      } else if (Number($("maxPages").value) < 2) {
+        $("maxPages").value = 5;
+      }
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        $(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    // Check status
+    async function loadStatus() {
+      try {
+        const res = await fetch("/api/status");
+        const data = await res.json();
+        const pill = $("engineStatus");
+        if (data.playwright_available) {
+          pill.textContent = "Playwright Chromium Ready";
+          pill.classList.remove("warn");
+        } else {
+          pill.textContent = "HTTP Mode Only (Playwright Not Installed)";
+          pill.classList.add("warn");
+          $("usePlaywright").checked = false;
+        }
+      } catch (e) {
+        $("engineStatus").textContent = "Server Offline";
+      }
+    }
+
+    // History
+    async function loadHistory() {
+      const list = $("historyList");
+      try {
+        const res = await fetch("/api/history");
+        const data = await res.json();
+        if (!data.items || data.items.length === 0) {
+          list.innerHTML = '<div class="empty-state">No extractions yet.</div>';
+          return;
+        }
+        list.innerHTML = "";
+        for (const item of data.items) {
+          const el = document.createElement("div");
+          el.className = "history-item";
+          el.innerHTML = `
+            <div class="history-title" title="${item.title || item.url}">${item.title || item.url}</div>
+            <div class="history-url" title="${item.url}">${item.url}</div>
+            <div class="history-meta">${item.page_count} page(s) · ${item.asset_count} assets · ${formatBytes(item.zip_size_bytes)} · ${item.engine}</div>
+            <div class="history-actions">
+              <button class="btn btn-secondary btn-sm" data-inspect="${item.job_id}">Inspect</button>
+              <a class="btn btn-secondary btn-sm" href="/api/extractions/${item.job_id}/download">ZIP</a>
+              <button class="btn btn-danger btn-sm" data-delete="${item.job_id}">Delete</button>
+            </div>
+          `;
+          list.appendChild(el);
+        }
+        list.querySelectorAll("[data-inspect]").forEach((btn) => {
+          btn.addEventListener("click", () => inspectJob(btn.dataset.inspect));
         });
-    </script>
+        list.querySelectorAll("[data-delete]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            await fetch(`/api/extractions/${btn.dataset.delete}`, { method: "DELETE" });
+            if (activeJobId === btn.dataset.delete) {
+              $("inspectorCard").classList.remove("active");
+              activeJobId = null;
+            }
+            loadHistory();
+          });
+        });
+      } catch (e) {
+        list.innerHTML = '<div class="empty-state">Failed to load history.</div>';
+      }
+    }
+
+    // Inspect extraction details
+    async function inspectJob(jobId) {
+      activeJobId = jobId;
+      const res = await fetch(`/api/extractions/${jobId}/details`);
+      if (!res.ok) return;
+      const data = await res.json();
+      const rec = data.record;
+      const manifest = data.manifest || {};
+
+      $("inspectorCard").classList.add("active");
+      $("inspTitle").textContent = rec.title || rec.url;
+      $("inspUrl").textContent = rec.url;
+      $("inspPreviewLink").href = `/preview/${jobId}/`;
+      $("inspDownloadLink").href = `/api/extractions/${jobId}/download`;
+
+      // Stats chips
+      const byType = rec.assets_by_type || {};
+      $("inspStats").innerHTML = `
+        <div class="stat-chip"><strong>${rec.page_count}</strong>Pages</div>
+        <div class="stat-chip"><strong>${rec.asset_count}</strong>Assets</div>
+        <div class="stat-chip"><strong>${formatBytes(rec.zip_size_bytes)}</strong>ZIP Size</div>
+        <div class="stat-chip"><strong>${rec.engine}</strong>Engine</div>
+        ${Object.entries(byType).map(([k, v]) => `<div class="stat-chip"><strong>${v}</strong>${k}</div>`).join("")}
+      `;
+
+      // Page selector + preview
+      const sel = $("pageSelector");
+      sel.innerHTML = "";
+      const pages = manifest.pages || [{ path: "index.html", title: "Home" }];
+      for (const p of pages) {
+        const opt = document.createElement("option");
+        opt.value = p.path;
+        opt.textContent = `${p.path} — ${p.title || p.url || ""}`;
+        sel.appendChild(opt);
+      }
+      const updateFrame = () => {
+        $("previewFrame").src = `/preview/${jobId}/${sel.value}`;
+      };
+      sel.onchange = updateFrame;
+      updateFrame();
+
+      // Screenshots
+      const ssGrid = $("screenshotsGrid");
+      const shots = rec.screenshots || [];
+      if (shots.length) {
+        ssGrid.innerHTML = shots.map((s) => `
+          <div class="shot-box">
+            <h4>${s.replace("screenshots/", "")}</h4>
+            <a href="/preview/${jobId}/${s}" target="_blank">
+              <img src="/preview/${jobId}/${s}" alt="${s}" />
+            </a>
+          </div>
+        `).join("");
+      } else {
+        ssGrid.innerHTML = '<div class="empty-state">No screenshots captured for this extraction.</div>';
+      }
+
+      // Design tokens
+      const swatches = $("colorSwatches");
+      const palette = (data.tokens && data.tokens.palette) || [];
+      swatches.innerHTML = palette.length
+        ? palette.map((c) => `
+            <div class="swatch" title="Click to copy ${c.hex}" data-hex="${c.hex}">
+              <div class="swatch-color" style="background:${c.hex};"></div>
+              <div class="swatch-label">${c.hex}</div>
+            </div>
+          `).join("")
+        : '<div class="empty-state">No color tokens found.</div>';
+
+      swatches.querySelectorAll(".swatch").forEach((sw) => {
+        sw.addEventListener("click", () => {
+          navigator.clipboard.writeText(sw.dataset.hex);
+          const lbl = sw.querySelector(".swatch-label");
+          const orig = lbl.textContent;
+          lbl.textContent = "Copied!";
+          setTimeout(() => (lbl.textContent = orig), 900);
+        });
+      });
+
+      $("tokensJson").textContent = JSON.stringify(data.tokens || {}, null, 2);
+      $("tailwindCode").textContent = data.tailwind_config || "";
+      $("aiSummaryCode").textContent = data.ai_summary || "";
+    }
+
+    $("copyTailwindBtn").addEventListener("click", () => {
+      navigator.clipboard.writeText($("tailwindCode").textContent);
+      $("copyTailwindBtn").textContent = "Copied!";
+      setTimeout(() => ($("copyTailwindBtn").textContent = "Copy tailwind.config.js"), 1000);
+    });
+    $("copyAiBtn").addEventListener("click", () => {
+      navigator.clipboard.writeText($("aiSummaryCode").textContent);
+      $("copyAiBtn").textContent = "Copied!";
+      setTimeout(() => ($("copyAiBtn").textContent = "Copy site-summary.md"), 1000);
+    });
+    $("refreshHistoryBtn").addEventListener("click", loadHistory);
+
+    // Submit extraction
+    $("extractForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (activeSource) { activeSource.close(); activeSource = null; }
+
+      const btn = $("extractBtn");
+      btn.disabled = true;
+      btn.textContent = "Extracting...";
+
+      $("progressCard").classList.add("active");
+      $("progressTitle").textContent = "Starting extraction...";
+      $("progressPct").textContent = "0%";
+      $("progressFill").style.width = "0%";
+      $("logBox").innerHTML = "";
+
+      const payload = {
+        url: $("urlInput").value.trim(),
+        crawl_mode: $("crawlMode").value,
+        max_pages: Number($("maxPages").value) || 1,
+        max_depth: Number($("maxDepth").value) || 1,
+        use_playwright: $("usePlaywright").checked,
+        capture_screenshots: $("captureScreenshots").checked,
+        extract_design_tokens: $("extractTokens").checked,
+        headers: $("customHeaders").value.trim(),
+        cookies: $("customCookies").value.trim(),
+      };
+
+      try {
+        const res = await fetch("/api/extract", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to start extraction");
+
+        const jobId = data.job_id;
+        const es = new EventSource(`/api/jobs/${jobId}/stream`);
+        activeSource = es;
+
+        es.onmessage = (ev) => {
+          const msg = JSON.parse(ev.data);
+          if (typeof msg.progress === "number") {
+            $("progressPct").textContent = `${msg.progress}%`;
+            $("progressFill").style.width = `${msg.progress}%`;
+          }
+          if (msg.message) {
+            $("progressTitle").textContent = msg.message;
+            addLog(msg.message);
+          }
+          if (msg.type === "completed") {
+            es.close();
+            activeSource = null;
+            btn.disabled = false;
+            btn.textContent = "Extract Site";
+            loadHistory();
+            inspectJob(jobId);
+          } else if (msg.type === "failed") {
+            es.close();
+            activeSource = null;
+            btn.disabled = false;
+            btn.textContent = "Extract Site";
+          }
+        };
+
+        es.onerror = () => {
+          es.close();
+          activeSource = null;
+          btn.disabled = false;
+          btn.textContent = "Extract Site";
+        };
+      } catch (err) {
+        addLog(`Error: ${err.message}`);
+        $("progressTitle").textContent = `Error: ${err.message}`;
+        btn.disabled = false;
+        btn.textContent = "Extract Site";
+      }
+    });
+
+    loadStatus();
+    loadHistory();
+  </script>
 </body>
-</html> 
+</html>
